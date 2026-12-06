@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
-from app.deps import owned_repo, verified_user
+from app.deps import owned_repo, preview_limiter, verified_user
 from app.models import IngestEvent, Repo, User
 from app.schemas import (GITHUB_URL, MAX_COMMIT_REACH, CommitBriefOut, RangePreviewOut, RepoIn, RepoOut,
                          as_utc)
@@ -65,6 +65,7 @@ def _github_token_for(db: Session, user: User) -> str | None:
 def range_preview(url: str, skip: int = Q(0, ge=0, le=MAX_COMMIT_REACH), count: int = Q(100, ge=1, le=2000),
                   user: User = Depends(verified_user), db: Session = Depends(get_db)):
     """How many commits a repository has, and which commits a range would start and end at."""
+    preview_limiter.check(f"user:{user.id}")
     m = GITHUB_URL.match(url.strip())
     if not m:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Enter a GitHub repository URL")

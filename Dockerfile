@@ -47,4 +47,5 @@ EXPOSE 10000
 # One worker: ingest jobs and the ingest semaphore live in-process.
 # No --proxy-headers: X-Forwarded-For can be set by the visitor, and Render's proxy keeps what they sent.
 # The visitor's address comes from CLIENT_IP_HEADER instead, which Render's Cloudflare edge sets itself.
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT}
+# --no-server-header: don't tell visitors which server software runs the site
+CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --no-server-header

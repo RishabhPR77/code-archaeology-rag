@@ -114,6 +114,9 @@ two_factor_limiter = RateLimiter("2fa", limit=10, window_seconds=300, message="T
 # Every search embeds the question with the shared Pinecone allowance, so each account gets a fair share
 search_limiter = RateLimiter("search", limit=150, window_seconds=3600,
                              message="That's a lot of searches in the last hour, so this one was held back.")
+# Range previews call GitHub with the server's token, whose hourly allowance everyone shares. The app asks
+# once the slider stops and repeats are cached, so a person never gets near this.
+preview_limiter = RateLimiter("preview", limit=60, window_seconds=300, message="Too many range previews.")
 
 # Demo visitors share one account; each Who broke it? search costs embedding tokens,
 # so it's capped per visitor and across all visitors

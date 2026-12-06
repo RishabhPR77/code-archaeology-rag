@@ -5,7 +5,9 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
-GITHUB_URL = re.compile(r"^https?://(www\.)?github\.com/([\w.-]+)/([\w.-]+?)(\.git)?/?$")
+# Owner: letters, digits and hyphens, as GitHub allows. Repository: GitHub's characters, but never just dots,
+# so a name like ".." can't step outside /repos/ in a GitHub API path.
+GITHUB_URL = re.compile(r"^https?://(www\.)?github\.com/([A-Za-z0-9][A-Za-z0-9-]*)/([\w.-]*?[\w-][\w.-]*?)(\.git)?/?$")
 
 
 def as_utc(dt: datetime | None) -> datetime | None:

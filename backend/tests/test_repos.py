@@ -76,8 +76,11 @@ def test_ingest_runs_and_analytics_work(user_client):
 
 
 def test_rejects_non_github_urls(user_client):
-    for url in ("https://gitlab.com/a/b", "github.com/a", "file:///etc/passwd", "https://github.com/a/b/c"):
+    for url in ("https://gitlab.com/a/b", "github.com/a", "file:///etc/passwd", "https://github.com/a/b/c",
+                "https://github.com/../user", "https://github.com/a/..", "https://github.com.evil.com/a/b"):
         assert user_client.post("/api/repos", json={"url": url}).status_code == 422, url
+        r = user_client.get("/api/repos/range-preview", params={"url": url})
+        assert r.status_code == 422, url
 
 
 def test_ask_requires_model_then_uses_users_provider(user_client):
@@ -548,6 +551,17 @@ def test_range_preview_shows_where_a_range_starts_and_ends(user_client, monkeypa
     monkeypatch.setattr(github, "commit_total", down)
     r = user_client.get("/api/repos/range-preview", params={"url": "https://github.com/pallets/flask"})
     assert r.status_code == 503 and "still ingest" in r.json()["detail"]
+
+
+def test_range_previews_are_capped_per_account(user_client, monkeypatch):
+    from app import deps
+    from app.services import github
+    monkeypatch.setattr(deps.preview_limiter, "limit", 2)
+    monkeypatch.setattr(github, "commit_total", lambda name, token: 0)
+    preview = lambda: user_client.get("/api/repos/range-preview", params={"url": "https://github.com/pallets/flask"})  # noqa: E731
+    assert preview().status_code == 200 and preview().status_code == 200
+    r = preview()
+    assert r.status_code == 429 and "Retry-After" in r.headers
 
 
 def test_searches_are_capped_per_account(user_client, monkeypatch):
