@@ -8,7 +8,7 @@ Code Archaeologist turns a GitHub repository's commits, diffs, pull requests and
 
 You bring your own model: connect an **Anthropic, OpenAI, Google Gemini, Groq or OpenRouter** key and pick any model from that provider's live catalogue.
 
-**Live:** [code-archaeologist-a9ms.onrender.com](https://code-archaeologist-a9ms.onrender.com). **Try the live demo** there to explore a sample repository, its saved chats and Who broke it? without signing up. It runs on free hosting, so the first visit after a quiet spell can take a minute to wake up.
+**Live:** [codearch.20-2-69-168.sslip.io](https://codearch.20-2-69-168.sslip.io) (always on, on an Azure VM) and [code-archaeologist-a9ms.onrender.com](https://code-archaeologist-a9ms.onrender.com) (on Render's free tier). **Try the live demo** on either to explore a sample repository, its saved chats and Who broke it? without signing up.
 
 ### At a glance
 
@@ -324,6 +324,10 @@ The root [`Dockerfile`](Dockerfile) builds one slim container in which FastAPI s
 Every push to `main` redeploys automatically. On first use the app creates the `code-archaeologist-llama` Pinecone index (1024 dimensions). It is separate from the 384-dimension index used by local embeddings, because the two kinds of vectors can't share an index.
 
 To turn on **Continue with GitHub**, **Continue with Google** or **email codes**, follow [Sign-in options](#sign-in-options) with `APP_URL` set to your `onrender.com` address, and add the values in the service's **Environment** tab. Render redeploys when you save.
+
+### A second, always-on copy on a VM
+
+The same app also runs on an Azure VM, from a container image that GitHub Actions publishes after CI passes. It has its own PostgreSQL next to it and sits behind Caddy for HTTPS. [`deploy/azure/README.md`](deploy/azure/README.md) has the steps; the same files work on any Linux VM with Docker.
 
 ### Running it in production
 
